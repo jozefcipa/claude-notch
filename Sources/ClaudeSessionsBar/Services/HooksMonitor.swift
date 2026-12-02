@@ -8,6 +8,7 @@ final class HooksMonitor: ObservableObject {
   @Published private(set) var status = HooksInstaller.status
 
   private init() {
+    HooksInstaller.syncScript()
     Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
       MainActor.assumeIsolated { self?.refresh() }
     }

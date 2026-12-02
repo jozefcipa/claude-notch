@@ -17,6 +17,7 @@ The menu-bar popover lists every session, most urgent first:
 - **Notch island, timed so it never nags**: *working* only shows a pulsing outline around the notch. *Waiting for input* and *Error* show the full activity pill for 5 s, then keep the outline until the session moves on. *Done* shows the pill for 5 s, then the outline for another 10 s, then hides itself (both durations are settings). Any new hook activity restarts the cycle.
 - **Activity pill**: shows the most urgent session plus a `+N` badge for the others. It is a rounded rectangle right under the notch, so it never covers your menu items, and it ignores clicks. On Macs without a notch it appears at the top center.
 - **Hover to get it out of the way**: move the pointer onto the island and it collapses to just a pulsing outline around the notch, so it never blocks the browser tab bar underneath. The next state change of any session (new prompt, permission request, done) restarts the cycle.
+- **Click to jump to the terminal (iTerm2)**: rows of sessions running in iTerm2 show a pointing-hand cursor and a hover highlight; clicking one brings that exact window, tab and pane to the front. The hook records the `claude` process's tty (matched against iTerm's AppleScript `tty of session`, because `ITERM_SESSION_ID` goes stale when iTerm restores windows) with the session UUID as a fallback. The first click triggers macOS's "control iTerm2" permission prompt. Sessions in other terminals are listed but not clickable.
 - **Pixel bot**: a pixel-art bot in Claude orange, drawn on a 16×10 grid. It paces while working, waves when it needs you, and hops with happy eyes when done.
 - **Menu-bar icon**: the bot as a template image, with a count of active sessions.
 - **Settings in the UI** (popover → *Settings*), as a clean list of rows:
@@ -28,7 +29,7 @@ The menu-bar popover lists every session, most urgent first:
 
 ## Install
 
-Requires macOS 14+, Swift 6 toolchain (Xcode or Command Line Tools), `jq` (ships with macOS 15+) and [`just`](https://github.com/casey/just).
+Requires macOS 15+, Swift 6 toolchain (Xcode or Command Line Tools), `jq` (ships with macOS 15+) and [`just`](https://github.com/casey/just).
 
 ```sh
 just app     # build, ad-hoc sign and copy to /Applications
@@ -71,7 +72,7 @@ Claude Code ──hook event──▶ scripts/hook.sh ──▶ ~/.claude/sessio
 | `StopFailure` | error (red; shows Claude's API error text, e.g. "API Error: Rate limit reached") |
 | `SessionEnd` | session removed |
 
-The `idle_prompt` notification (a reminder ~60 s after Claude finishes) is ignored, so a finished session stays "Done". The script writes `{state, cwd, prompt, message, pid, ts}` atomically (temp file + `mv`) and finds the `claude` PID by walking up the process tree. It never blocks Claude: one `jq` call and a file write.
+The `idle_prompt` notification (a reminder ~60 s after Claude finishes) is ignored, so a finished session stays "Done". The script writes `{state, cwd, prompt, message, pid, tty, terminal, iterm, ts}` atomically (temp file + `mv`) and finds the `claude` PID by walking up the process tree. It never blocks Claude: one `jq` call and a file write.
 
 **2. The app reads state.** `SessionStore` polls the folder, drops dead PIDs, sorts sessions (waiting → working → done → idle) and works out what the notch should show: waiting beats working beats a recent "done".
 

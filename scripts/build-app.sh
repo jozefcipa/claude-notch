@@ -18,8 +18,9 @@ cat > "$APP/Contents/Info.plist" <<PL
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>
-  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSMinimumSystemVersion</key><string>15.0</string>
   <key>LSUIElement</key><true/>
+  <key>NSAppleEventsUsageDescription</key><string>Claude Sessions Bar brings the iTerm window of a session to the front when you click it.</string>
 </dict></plist>
 PL
 codesign --force --deep -s - "$APP"
