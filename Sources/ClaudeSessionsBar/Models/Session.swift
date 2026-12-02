@@ -7,15 +7,7 @@ struct Session: Identifiable, Equatable {
   var prompt: String
   var message: String
   var updatedAt: Date
-  /// `$TERM_PROGRAM` of the terminal hosting the session ("iTerm.app", "Apple_Terminal", …).
-  var terminal: String?
-  var tty: String?
-  var itermSessionID: String?
-
-  /// Rows of iTerm2 sessions are clickable: they bring that session to the front.
-  var canFocusITerm: Bool {
-    terminal == "iTerm.app" && (tty != nil || itermSessionID != nil)
-  }
+  var terminal: TerminalContext?
 
   var project: String {
     cwd.isEmpty ? "Claude" : URL(fileURLWithPath: cwd).lastPathComponent
@@ -43,9 +35,7 @@ struct SessionFile: Decodable {
   var prompt: String?
   var message: String?
   var pid: Int32?
-  var iterm: String?
-  var tty: String?
-  var terminal: String?
+  var terminal: TerminalContext?
   var ts: Double
 
   func session(id: String) -> Session {
@@ -56,9 +46,7 @@ struct SessionFile: Decodable {
       prompt: prompt ?? "",
       message: message ?? "",
       updatedAt: Date(timeIntervalSince1970: ts),
-      terminal: terminal,
-      tty: tty,
-      itermSessionID: iterm
+      terminal: terminal
     )
   }
 }

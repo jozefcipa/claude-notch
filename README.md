@@ -17,7 +17,7 @@ The menu-bar popover lists every session, most urgent first:
 - **Notch island, timed so it never nags**: *working* only shows a pulsing outline around the notch. *Waiting for input* and *Error* show the full activity pill for 5 s, then keep the outline until the session moves on. *Done* shows the pill for 5 s, then the outline for another 10 s, then hides itself (both durations are settings). Any new hook activity restarts the cycle.
 - **Activity pill**: shows the most urgent session plus a `+N` badge for the others. It is a rounded rectangle right under the notch, so it never covers your menu items, and it ignores clicks. On Macs without a notch it appears at the top center.
 - **Hover to get it out of the way**: move the pointer onto the island and it collapses to just a pulsing outline around the notch, so it never blocks the browser tab bar underneath. The next state change of any session (new prompt, permission request, done) restarts the cycle.
-- **Click to jump to the terminal (iTerm2)**: rows of sessions running in iTerm2 show a pointing-hand cursor and a hover highlight; clicking one brings that exact window, tab and pane to the front. The hook records the `claude` process's tty (matched against iTerm's AppleScript `tty of session`, because `ITERM_SESSION_ID` goes stale when iTerm restores windows) with the session UUID as a fallback. The first click triggers macOS's "control iTerm2" permission prompt. Sessions in other terminals are listed but not clickable.
+- **Click to jump to the terminal (iTerm2)**: rows of sessions running in iTerm2 show a pointing-hand cursor and a hover highlight; clicking one brings that exact window, tab and pane to the front. The hook records where the session lives (the `claude` process's tty, `TERM_PROGRAM` and a few terminal env vars); the iTerm provider matches the tty against AppleScript's `tty of session` (because `ITERM_SESSION_ID` goes stale when iTerm restores windows) and falls back to the session UUID. The first click triggers macOS's "control iTerm2" permission prompt. Sessions in other terminals are listed but not clickable.
 - **Pixel bot**: a pixel-art bot in Claude orange, drawn on a 16×10 grid. It paces while working, waves when it needs you, and hops with happy eyes when done.
 - **Menu-bar icon**: the bot as a template image, with a count of active sessions.
 - **Settings in the UI** (popover → *Settings*), as a clean list of rows:
@@ -72,7 +72,7 @@ Claude Code ──hook event──▶ scripts/hook.sh ──▶ ~/.claude/sessio
 | `StopFailure` | error (red; shows Claude's API error text, e.g. "API Error: Rate limit reached") |
 | `SessionEnd` | session removed |
 
-The `idle_prompt` notification (a reminder ~60 s after Claude finishes) is ignored, so a finished session stays "Done". The script writes `{state, cwd, prompt, message, pid, tty, terminal, iterm, ts}` atomically (temp file + `mv`) and finds the `claude` PID by walking up the process tree. It never blocks Claude: one `jq` call and a file write.
+The `idle_prompt` notification (a reminder ~60 s after Claude finishes) is ignored, so a finished session stays "Done". The script writes `{state, cwd, prompt, message, pid, terminal: {program, tty, env}, ts}` atomically (temp file + `mv`) and finds the `claude` PID by walking up the process tree. It never blocks Claude: one `jq` call and a file write.
 
 **2. The app reads state.** `SessionStore` polls the folder, drops dead PIDs, sorts sessions (waiting → working → done → idle) and works out what the notch should show: waiting beats working beats a recent "done".
 
@@ -87,6 +87,7 @@ Sources/ClaudeSessionsBar/
   App/        entry point, app delegate
   Models/     Session, SessionState
   Services/   SessionStore (polls state files), HooksInstaller + HooksMonitor (install / detect), LaunchAtLogin
+    Terminal/ TerminalProvider protocol + registry, ITermProvider
   Theme/      Palette (Claude colors, per-state tints)
   Support/    settings keys
   Views/      PopoverView, SessionRow, HooksBanner
@@ -98,6 +99,10 @@ Resources/    AppIcon.icns
 docs/         screenshots
 justfile
 ```
+
+## Adding another terminal
+
+Sessions know nothing about iTerm; they only carry a `TerminalContext` (program, tty, a few env vars). To make rows of another terminal clickable, add a type conforming to `TerminalProvider` (`name`, `canFocus`, `focus`) in `Services/Terminal/` and list it in `TerminalFocus.providers`. If it needs an env var the hook doesn't capture yet, add it to the list in `scripts/hook.sh`.
 
 ## Limitations
 

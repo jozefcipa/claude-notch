@@ -4,7 +4,8 @@ struct SessionRow: View {
   let session: Session
   @State private var isHovering = false
 
-  private var opensITerm: Bool { session.canFocusITerm }
+  /// The terminal provider that can bring this session to the front, if any.
+  private var terminal: (any TerminalProvider)? { TerminalFocus.provider(for: session.terminal) }
 
   var body: some View {
     let tint = session.state.tint
@@ -26,15 +27,15 @@ struct SessionRow: View {
       }
     }
     .padding(10)
-    .background(isHovering && opensITerm ? Palette.panel.opacity(0.7).mix(with: Palette.cream, by: 0.06) : Palette.panel,
+    .background(isHovering && terminal != nil ? Palette.panel.opacity(0.7).mix(with: Palette.cream, by: 0.06) : Palette.panel,
                 in: RoundedRectangle(cornerRadius: 12))
     .overlay(RoundedRectangle(cornerRadius: 12).stroke(tint.opacity(session.state == .idle ? 0.1 : 0.35), lineWidth: 1))
     .contentShape(RoundedRectangle(cornerRadius: 12))
     .onHover { isHovering = $0 }
-    .pointerStyle(opensITerm ? .link : nil)
+    .pointerStyle(terminal != nil ? .link : nil)
     .onTapGesture {
-      if opensITerm { TerminalFocus.focusITerm(tty: session.tty, sessionID: session.itermSessionID) }
+      if let terminal, let context = session.terminal { terminal.focus(context) }
     }
-    .help(opensITerm ? "Open in iTerm" : "")
+    .help(terminal.map { "Open in \($0.name)" } ?? "")
   }
 }

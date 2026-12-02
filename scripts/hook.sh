@@ -31,23 +31,24 @@ for _ in 1 2 3 4 5 6; do
   [ -z "$p" ] && break
 done
 
-# Where the session lives, so the app can focus it. The tty is the reliable key (iTerm2's
-# ITERM_SESSION_ID goes stale when iTerm restores windows); the iTerm session uuid is the fallback.
+# Where the session lives, so the app can focus it: the tty of the claude process (the most reliable key),
+# plus TERM_PROGRAM and a few terminal-specific env vars that the app's terminal providers may use.
 tty=""
 [ -n "$pid" ] && tty=$(ps -o tty= -p "$pid" 2>/dev/null | tr -d ' ')
 case $tty in "" | "??") tty="" ;; *) tty="/dev/$tty" ;; esac
-iterm=${ITERM_SESSION_ID#*:}
 
 mkdir -p "$dir"
 [ -f "$f" ] && old=$f || old=/dev/null
-printf '%s' "$input" | jq --arg state "$state" --arg pid "$pid" --arg iterm "$iterm" --arg tty "$tty" --arg terminal "$TERM_PROGRAM" --slurpfile old "$old" '
+printf '%s' "$input" | jq --arg state "$state" --arg pid "$pid" --arg tty "$tty" --slurpfile old "$old" '
   ($old[0] // {}) as $o
   | {state: $state, cwd: (.cwd // $o.cwd // ""),
      prompt: (.prompt // $o.prompt // ""),
      message: (if $state == "waiting" then (.message // .tool_input.questions[0].question // "")
                elif $state == "error" then (.last_assistant_message // .error_details // .error // "error")
                else "" end),
-     pid: ($pid | tonumber? // null), iterm: (if $iterm == "" then null else $iterm end),
-     tty: (if $tty == "" then null else $tty end), terminal: (if $terminal == "" then null else $terminal end), ts: now}' > "$f.tmp"
+     pid: ($pid | tonumber? // null), terminal: {program: ($ENV.TERM_PROGRAM // null),
+                tty: (if $tty == "" then null else $tty end),
+                env: (["ITERM_SESSION_ID", "TERM_SESSION_ID", "KITTY_WINDOW_ID", "WEZTERM_PANE", "TMUX_PANE"]
+                      | map(select($ENV[.] != null) | {(.): $ENV[.]}) | add // {})}, ts: now}' > "$f.tmp"
 mv "$f.tmp" "$f"
 exit 0
