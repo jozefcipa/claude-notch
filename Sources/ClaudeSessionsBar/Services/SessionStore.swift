@@ -14,6 +14,9 @@ final class SessionStore: ObservableObject {
   private let pollInterval: TimeInterval = 0.5
   /// Esc-interrupting Claude skips the Stop hook, so "working" this old is assumed to be idle.
   private let staleWorkingInterval: TimeInterval = 15 * 60
+  /// Files we can't tie to a live process (no PID recorded) or can't parse are garbage after this long.
+  private let orphanInterval: TimeInterval = 24 * 60 * 60
+  private let junkInterval: TimeInterval = 60 * 60
 
   var activeCount: Int {
     sessions.filter { $0.state == .working || $0.state == .waiting }.count
@@ -39,10 +42,18 @@ final class SessionStore: ObservableObject {
     let fileManager = FileManager.default
     let urls = (try? fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
     var result: [Session] = []
-    for url in urls where url.pathExtension == "json" {
-      guard let data = try? Data(contentsOf: url),
-            let file = try? JSONDecoder().decode(SessionFile.self, from: data) else { continue }
+    for url in urls {
+      guard url.pathExtension == "json",
+            let data = try? Data(contentsOf: url),
+            let file = try? JSONDecoder().decode(SessionFile.self, from: data) else {
+        removeIfOlder(url, than: junkInterval, now: now) // corrupt JSON, leftover .tmp
+        continue
+      }
       if let pid = file.pid, Self.isDead(pid: pid) {
+        try? fileManager.removeItem(at: url)
+        continue
+      }
+      if file.pid == nil, now.timeIntervalSince1970 - file.ts > orphanInterval {
         try? fileManager.removeItem(at: url)
         continue
       }
@@ -60,6 +71,11 @@ final class SessionStore: ObservableObject {
   /// Error / waiting: card for `cardSeconds`, then the outline until the session moves on.
   /// Done: card, then outline for `outlineSeconds`, then hidden. Working: outline while it lasts.
   /// Cards beat outlines; among equals the most urgent session wins.
+  private func removeIfOlder(_ url: URL, than interval: TimeInterval, now: Date) {
+    let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+    if let modified, now.timeIntervalSince(modified) > interval { try? FileManager.default.removeItem(at: url) }
+  }
+
   private func islandDisplay(for sessions: [Session], now: Date) -> IslandDisplay? {
     let cardSeconds = SettingsKey.seconds(SettingsKey.cardSeconds, default: SettingsKey.defaultCardSeconds)
     let outlineSeconds = SettingsKey.seconds(SettingsKey.outlineSeconds, default: SettingsKey.defaultOutlineSeconds)
