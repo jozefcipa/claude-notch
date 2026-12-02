@@ -3,10 +3,10 @@ import Foundation
 /// `UserDefaults` / `@AppStorage` keys and their defaults.
 enum SettingsKey {
   static let island = "island"
-  static let cardSeconds = "cardSeconds"
+  static let pillSeconds = "pillSeconds"
   static let outlineSeconds = "outlineSeconds"
 
-  static let defaultCardSeconds = 5
+  static let defaultPillSeconds = 5
   static let defaultOutlineSeconds = 10
 
   /// An integer setting, falling back to `fallback` when it was never set.

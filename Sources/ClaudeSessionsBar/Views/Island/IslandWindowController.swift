@@ -2,13 +2,13 @@ import AppKit
 import Combine
 import SwiftUI
 
-/// Owns the click-through borderless panel over the notch, and hides the card when the pointer hovers it.
+/// Owns the click-through borderless panel over the notch, and hides the pill when the pointer hovers it.
 @MainActor
 final class IslandWindowController {
   private let panel: NSPanel
   private let store: SessionStore
   private let model = IslandModel()
-  private var cardFrame = CGRect.null // in screen coordinates, for hover hit-testing
+  private var pillFrame = CGRect.null // in screen coordinates, for hover hit-testing
   private var cancellables: Set<AnyCancellable> = []
 
   init(store: SessionStore) {
@@ -31,7 +31,7 @@ final class IslandWindowController {
     ) { [weak self] _ in
       MainActor.assumeIsolated { self?.place() }
     }
-    // Any session state change is new activity: bring the card back.
+    // Any session state change is new activity: bring the pill back.
     store.$sessions.dropFirst().sink { [weak self] _ in self?.model.isCollapsed = false }.store(in: &cancellables)
     // The panel is click-through, so watch the pointer globally (no permission needed for mouse movement).
     NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved) { [weak self] _ in
@@ -44,17 +44,17 @@ final class IslandWindowController {
   }
 
   private func pointerMoved() {
-    guard store.island?.isCard == true, !model.isCollapsed, cardFrame.contains(NSEvent.mouseLocation) else { return }
+    guard store.island?.isPill == true, !model.isCollapsed, pillFrame.contains(NSEvent.mouseLocation) else { return }
     model.isCollapsed = true
   }
 
   private func place() {
     guard let screen = NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 }) ?? NSScreen.main else { return }
     let padding = IslandLayout.glowPadding
-    let card = IslandLayout.size
+    let pill = IslandLayout.size
     let notch = Self.notch(on: screen)
-    let width = max(card.width, notch.size.width)
-    let height = notch.size.height + IslandLayout.topGap + card.height
+    let width = max(pill.width, notch.size.width)
+    let height = notch.size.height + IslandLayout.topGap + pill.height
 
     panel.contentView = NSHostingView(
       rootView: IslandView(store: store, model: model, notchSize: notch.size).padding(.horizontal, padding).padding(.bottom, padding)
@@ -64,8 +64,8 @@ final class IslandWindowController {
              width: width + 2 * padding, height: height + padding),
       display: true
     )
-    cardFrame = CGRect(x: notch.centerX - card.width / 2, y: screen.frame.maxY - height,
-                       width: card.width, height: card.height)
+    pillFrame = CGRect(x: notch.centerX - pill.width / 2, y: screen.frame.maxY - height,
+                       width: pill.width, height: pill.height)
   }
 
   /// Notch size and horizontal center; a virtual pill at screen center on displays without a notch.

@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// The notch "live activity": a pulsing card under the notch that collapses to a notch outline on hover.
+/// The notch "live activity": a pulsing activity pill under the notch that collapses to a notch outline on hover.
 struct IslandView: View {
   @ObservedObject var store: SessionStore
   @ObservedObject var model: IslandModel
-  /// Size of the notch (or the virtual pill on screens without one); the card hangs below it.
+  /// Size of the notch (or the virtual pill on screens without one); the pill hangs below it.
   let notchSize: CGSize
   @AppStorage(SettingsKey.island) private var enabled = true
 
@@ -13,14 +13,14 @@ struct IslandView: View {
     TimelineView(.animation(paused: display == nil)) { timeline in
       let state = display?.state
       let pulse = Self.pulse(for: state, at: timeline.date)
-      let isExpanded = display?.isCard == true && !model.isCollapsed
+      let isExpanded = display?.isPill == true && !model.isCollapsed
       let isOutlined = display != nil && !isExpanded
       ZStack(alignment: .top) {
         NotchOutline(size: notchSize, tint: (state ?? .working).tint, pulse: pulse)
           .opacity(isOutlined ? 1 : 0)
           .animation(.easeInOut(duration: 0.25), value: isOutlined)
         if let display {
-          IslandCard(session: display.session, extraActive: max(0, store.activeCount - 1), pulse: pulse)
+          ActivityPill(session: display.session, extraActive: max(0, store.activeCount - 1), pulse: pulse)
             .padding(.top, notchSize.height + IslandLayout.topGap)
             .scaleEffect(isExpanded ? 1 : 0.6, anchor: .top)
             .opacity(isExpanded ? 1 : 0)

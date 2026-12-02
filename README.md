@@ -5,7 +5,7 @@ A macOS menu-bar app that shows every running [Claude Code](https://claude.com/c
 | Working | Waiting for input | Done | Error |
 |:--:|:--:|:--:|:--:|
 | ![Working](docs/island-working.png) | ![Waiting](docs/island-waiting.png) | ![Done](docs/island-done.png) | ![Error](docs/island-error.png) |
-| outline only, slow orange pulse, for as long as Claude works | card with a fast amber pulse | card with a steady green glow |
+| outline only, slow orange pulse, for as long as Claude works | activity pill with a fast amber pulse | activity pill with a steady green glow |
 
 The menu-bar popover lists every session, most urgent first:
 
@@ -14,15 +14,15 @@ The menu-bar popover lists every session, most urgent first:
 ## Features
 
 - **Live session list**: project name, your last prompt (or Claude's permission message while it waits), status pill, time since the last update.
-- **Notch island, timed so it never nags**: *working* only shows a pulsing outline around the notch. *Waiting for input* and *Error* show the full card for 5 s, then keep the outline until the session moves on. *Done* shows the card for 5 s, then the outline for another 10 s, then hides itself (both durations are settings). Any new hook activity restarts the cycle.
-- **Card**: shows the most urgent session plus a `+N` badge for the others. It is a rounded rectangle right under the notch, so it never covers your menu items, and it ignores clicks. On Macs without a notch it appears as a pill at the top center.
+- **Notch island, timed so it never nags**: *working* only shows a pulsing outline around the notch. *Waiting for input* and *Error* show the full activity pill for 5 s, then keep the outline until the session moves on. *Done* shows the pill for 5 s, then the outline for another 10 s, then hides itself (both durations are settings). Any new hook activity restarts the cycle.
+- **Activity pill**: shows the most urgent session plus a `+N` badge for the others. It is a rounded rectangle right under the notch, so it never covers your menu items, and it ignores clicks. On Macs without a notch it appears at the top center.
 - **Hover to get it out of the way**: move the pointer onto the island and it collapses to just a pulsing outline around the notch, so it never blocks the browser tab bar underneath. The next state change of any session (new prompt, permission request, done) restarts the cycle.
 - **Pixel bot**: a pixel-art bot in Claude orange, drawn on a 16×10 grid. It paces while working, waves when it needs you, and hops with happy eyes when done.
 - **Menu-bar icon**: the bot as a template image, with a count of active sessions.
 - **Settings in the UI** (popover → *Settings*):
   - Launch at login
   - Notch live activity on/off
-  - How long the card shows (default 5 s) and how long the outline lingers afterwards (default 10 s)
+  - How long the activity pill shows (default 5 s) and how long the outline lingers afterwards (default 10 s)
   - Install / remove the Claude Code hooks, with the current status shown
 - **Hook detection**: every 5 s the app checks that all its hooks are wired in `~/.claude/settings.json` and the script exists. If not, the popover opens with a banner (or "out of date" after an app update that adds hooks) with a one-click Install / Update button.
 - **Self-cleaning**: the state file is deleted on exit, and if a `claude` process dies without saying goodbye (crash, closed terminal) it is deleted as soon as its PID is gone. Files with no recorded PID are deleted after 24 h; corrupt or leftover temp files after 1 h. Nothing piles up in `~/.claude/session-states/`.
@@ -91,7 +91,7 @@ Sources/ClaudeSessionsBar/
   Support/    settings keys
   Views/      PopoverView, SessionRow, SettingsView
     Clawd/    pixel bot: sprite drawing, animated view, menu-bar icon
-    Island/   notch island: view, card, notch outline, content, layout, hover model, window controller
+    Island/   notch island: view, activity pill, notch outline, content, layout, hover model, window controller
 scripts/      hook.sh, install-hooks.sh, build-app.sh, demo.sh
 Resources/    AppIcon.icns
 docs/         screenshots

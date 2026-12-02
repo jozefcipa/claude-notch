@@ -2,7 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
   @AppStorage(SettingsKey.island) private var islandEnabled = true
-  @AppStorage(SettingsKey.cardSeconds) private var cardSeconds = SettingsKey.defaultCardSeconds
+  @AppStorage(SettingsKey.pillSeconds) private var pillSeconds = SettingsKey.defaultPillSeconds
   @AppStorage(SettingsKey.outlineSeconds) private var outlineSeconds = SettingsKey.defaultOutlineSeconds
   @State private var launchAtLogin = LaunchAtLogin.isEnabled
   @ObservedObject private var hooks = HooksMonitor.shared
@@ -26,11 +26,11 @@ struct SettingsView: View {
     .background(Palette.panel)
   }
 
-  /// "Card for [5 s] then outline for [10 s]" reads as one sentence.
+  /// "Activity pill for [5 s] then outline for [10 s]" reads as one sentence.
   private var durationsRow: some View {
     HStack(spacing: 6) {
-      Text("Card for")
-      Stepper("\(cardSeconds) s", value: $cardSeconds, in: 2...30)
+      Text("Activity pill for")
+      Stepper("\(pillSeconds) s", value: $pillSeconds, in: 2...30)
       Text("then outline for")
       Stepper("\(outlineSeconds) s", value: $outlineSeconds, in: 0...120)
     }

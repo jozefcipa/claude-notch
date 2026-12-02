@@ -68,31 +68,31 @@ final class SessionStore: ObservableObject {
     }
   }
 
-  /// Error / waiting: card for `cardSeconds`, then the outline until the session moves on.
-  /// Done: card, then outline for `outlineSeconds`, then hidden. Working: outline while it lasts.
-  /// Cards beat outlines; among equals the most urgent session wins.
+  /// Error / waiting: pill for `pillSeconds`, then the outline until the session moves on.
+  /// Done: pill, then outline for `outlineSeconds`, then hidden. Working: outline while it lasts.
+  /// Pills beat outlines; among equals the most urgent session wins.
   private func removeIfOlder(_ url: URL, than interval: TimeInterval, now: Date) {
     let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
     if let modified, now.timeIntervalSince(modified) > interval { try? FileManager.default.removeItem(at: url) }
   }
 
   private func islandDisplay(for sessions: [Session], now: Date) -> IslandDisplay? {
-    let cardSeconds = SettingsKey.seconds(SettingsKey.cardSeconds, default: SettingsKey.defaultCardSeconds)
+    let pillSeconds = SettingsKey.seconds(SettingsKey.pillSeconds, default: SettingsKey.defaultPillSeconds)
     let outlineSeconds = SettingsKey.seconds(SettingsKey.outlineSeconds, default: SettingsKey.defaultOutlineSeconds)
     var best: (display: IslandDisplay, rank: Int)?
     for session in sessions {
       let age = now.timeIntervalSince(session.updatedAt)
-      let isCard: Bool
+      let isPill: Bool
       switch session.state {
       case .idle: continue
-      case .working: isCard = false
-      case .waiting, .error: isCard = age < cardSeconds
+      case .working: isPill = false
+      case .waiting, .error: isPill = age < pillSeconds
       case .done:
-        guard age < cardSeconds + outlineSeconds else { continue }
-        isCard = age < cardSeconds
+        guard age < pillSeconds + outlineSeconds else { continue }
+        isPill = age < pillSeconds
       }
-      let rank = (isCard ? 0 : 10) + session.state.priority
-      if best == nil || rank < best!.rank { best = (IslandDisplay(session: session, isCard: isCard), rank) }
+      let rank = (isPill ? 0 : 10) + session.state.priority
+      if best == nil || rank < best!.rank { best = (IslandDisplay(session: session, isPill: isPill), rank) }
     }
     return best?.display
   }

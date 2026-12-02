@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The expanded island: black rounded rectangle, pulsing border, session summary.
-struct IslandCard: View {
+struct ActivityPill: View {
   let session: Session
   let extraActive: Int
   let pulse: Double
