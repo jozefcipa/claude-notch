@@ -12,8 +12,7 @@ struct SettingsView: View {
     VStack(alignment: .leading, spacing: 10) {
       Toggle("Launch at login", isOn: launchAtLoginBinding)
       Toggle("Notch live activity", isOn: $islandEnabled)
-      Stepper("Show card for \(cardSeconds) s", value: $cardSeconds, in: 2...30)
-      Stepper("Then keep outline for \(outlineSeconds) s", value: $outlineSeconds, in: 0...120)
+      durationsRow
       hooksRow
       if !errorMessage.isEmpty {
         Text(errorMessage).font(.system(size: 10)).foregroundStyle(Palette.amber)
@@ -25,6 +24,18 @@ struct SettingsView: View {
     .padding(14)
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(Palette.panel)
+  }
+
+  /// "Card for [5 s] then outline for [10 s]" reads as one sentence.
+  private var durationsRow: some View {
+    HStack(spacing: 6) {
+      Text("Card for")
+      Stepper("\(cardSeconds) s", value: $cardSeconds, in: 2...30)
+      Text("then outline for")
+      Stepper("\(outlineSeconds) s", value: $outlineSeconds, in: 0...120)
+    }
+    .lineLimit(1)
+    .minimumScaleFactor(0.85)
   }
 
   private var hooksRow: some View {
