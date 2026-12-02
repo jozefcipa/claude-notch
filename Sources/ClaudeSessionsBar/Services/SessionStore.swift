@@ -1,0 +1,88 @@
+import Foundation
+
+/// Polls the hook-written state files and publishes the live session list plus what the notch should show.
+@MainActor
+final class SessionStore: ObservableObject {
+  static let shared = SessionStore()
+
+  @Published private(set) var sessions: [Session] = []
+  /// What the notch island shows right now; `nil` means hidden.
+  @Published private(set) var island: IslandDisplay?
+
+  private let directory = FileManager.default.homeDirectoryForCurrentUser
+    .appendingPathComponent(".claude/session-states", isDirectory: true)
+  private let pollInterval: TimeInterval = 0.5
+  /// Esc-interrupting Claude skips the Stop hook, so "working" this old is assumed to be idle.
+  private let staleWorkingInterval: TimeInterval = 15 * 60
+
+  var activeCount: Int {
+    sessions.filter { $0.state == .working || $0.state == .waiting }.count
+  }
+
+  private init() {
+    reload()
+    // ponytail: polling a tiny directory; switch to a DispatchSource if it ever shows up in a profile.
+    Timer.scheduledTimer(withTimeInterval: pollInterval, repeats: true) { [weak self] _ in
+      MainActor.assumeIsolated { self?.reload() }
+    }
+  }
+
+  func reload() {
+    let now = Date()
+    let loaded = readSessions(now: now)
+    if loaded != sessions { sessions = loaded }
+    let newIsland = islandDisplay(for: loaded, now: now)
+    if newIsland != island { island = newIsland }
+  }
+
+  private func readSessions(now: Date) -> [Session] {
+    let fileManager = FileManager.default
+    let urls = (try? fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+    var result: [Session] = []
+    for url in urls where url.pathExtension == "json" {
+      guard let data = try? Data(contentsOf: url),
+            let file = try? JSONDecoder().decode(SessionFile.self, from: data) else { continue }
+      if let pid = file.pid, Self.isDead(pid: pid) {
+        try? fileManager.removeItem(at: url)
+        continue
+      }
+      var session = file.session(id: url.deletingPathExtension().lastPathComponent)
+      if session.state == .working, now.timeIntervalSince(session.updatedAt) > staleWorkingInterval {
+        session.state = .idle
+      }
+      result.append(session)
+    }
+    return result.sorted {
+      $0.state.priority != $1.state.priority ? $0.state.priority < $1.state.priority : $0.updatedAt > $1.updatedAt
+    }
+  }
+
+  /// Error / waiting: card for `cardSeconds`, then the outline until the session moves on.
+  /// Done: card, then outline for `outlineSeconds`, then hidden. Working: outline while it lasts.
+  /// Cards beat outlines; among equals the most urgent session wins.
+  private func islandDisplay(for sessions: [Session], now: Date) -> IslandDisplay? {
+    let cardSeconds = SettingsKey.seconds(SettingsKey.cardSeconds, default: SettingsKey.defaultCardSeconds)
+    let outlineSeconds = SettingsKey.seconds(SettingsKey.outlineSeconds, default: SettingsKey.defaultOutlineSeconds)
+    var best: (display: IslandDisplay, rank: Int)?
+    for session in sessions {
+      let age = now.timeIntervalSince(session.updatedAt)
+      let isCard: Bool
+      switch session.state {
+      case .idle: continue
+      case .working: isCard = false
+      case .waiting, .error: isCard = age < cardSeconds
+      case .done:
+        guard age < cardSeconds + outlineSeconds else { continue }
+        isCard = age < cardSeconds
+      }
+      let rank = (isCard ? 0 : 10) + session.state.priority
+      if best == nil || rank < best!.rank { best = (IslandDisplay(session: session, isCard: isCard), rank) }
+    }
+    return best?.display
+  }
+
+  /// The `claude` process exited without firing SessionEnd (crash, kill -9, closed terminal).
+  private static func isDead(pid: Int32) -> Bool {
+    kill(pid, 0) != 0 && errno == ESRCH
+  }
+}
