@@ -47,7 +47,9 @@ struct PopoverView: View {
         .padding(.vertical, 28)
     } else {
       VStack(spacing: 8) {
-        ForEach(store.sessions) { SessionRow(session: $0) }
+        ForEach(store.sessions) { session in
+          SessionRow(session: session) { store.remove(session) }
+        }
       }
       .padding(.horizontal, 10)
     }

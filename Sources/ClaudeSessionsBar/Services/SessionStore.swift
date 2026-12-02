@@ -30,6 +30,12 @@ final class SessionStore: ObservableObject {
     }
   }
 
+  /// Deletes a session's state file. A session that is still running comes back on its next hook event.
+  func remove(_ session: Session) {
+    try? FileManager.default.removeItem(at: directory.appendingPathComponent("\(session.id).json"))
+    reload()
+  }
+
   func reload() {
     let now = Date()
     let loaded = readSessions(now: now)

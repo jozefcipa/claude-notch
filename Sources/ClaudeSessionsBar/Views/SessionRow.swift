@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SessionRow: View {
   let session: Session
+  let onRemove: () -> Void
   @State private var isHovering = false
 
   /// The terminal provider that can bring this session to the front, if any.
@@ -35,6 +36,9 @@ struct SessionRow: View {
     .pointerStyle(terminal != nil ? .link : nil)
     .onTapGesture {
       if let terminal, let context = session.terminal { terminal.focus(context) }
+    }
+    .contextMenu {
+      Button("Remove", systemImage: "trash", role: .destructive, action: onRemove)
     }
     .help(terminal.map { "Open in \($0.name)" } ?? "")
   }
