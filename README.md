@@ -21,8 +21,7 @@ The menu-bar popover lists every session, most urgent first:
 - **Menu-bar icon**: the bot as a template image, with a count of active sessions.
 - **Settings in the UI** (popover → *Settings*):
   - Launch at login
-  - Notch live activity on/off
-  - How long the activity pill shows (default 5 s) and how long the outline lingers afterwards (default 10 s)
+  - Live activity on/off, with how long the activity pill shows (default 5 s) and how long the outline lingers afterwards (default 10 s)
   - Install / remove the Claude Code hooks, with the current status shown
 - **Hook detection**: every 5 s the app checks that all its hooks are wired in `~/.claude/settings.json` and the script exists. If not, the popover opens with a banner (or "out of date" after an app update that adds hooks) with a one-click Install / Update button.
 - **Self-cleaning**: the state file is deleted on exit, and if a `claude` process dies without saying goodbye (crash, closed terminal) it is deleted as soon as its PID is gone. Files with no recorded PID are deleted after 24 h; corrupt or leftover temp files after 1 h. Nothing piles up in `~/.claude/session-states/`.
