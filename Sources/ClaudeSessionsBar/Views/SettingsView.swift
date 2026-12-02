@@ -11,7 +11,7 @@ struct SettingsView: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       Toggle("Launch at login", isOn: launchAtLoginBinding)
-      liveActivityGroup
+      liveActivityRow
       hooksRow
       if !errorMessage.isEmpty {
         Text(errorMessage).font(.system(size: 10)).foregroundStyle(Palette.amber)
@@ -25,27 +25,20 @@ struct SettingsView: View {
     .background(Palette.panel)
   }
 
-  /// The notch live activity: one switch, and its timing as a sentence that is dimmed while it's off.
-  private var liveActivityGroup: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      Toggle("Live activity", isOn: $islandEnabled)
-      durationsRow
-        .padding(.leading, 4)
-        .disabled(!islandEnabled)
-        .opacity(islandEnabled ? 1 : 0.4)
-    }
-    .padding(10)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(Palette.ink.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
-  }
-
-  /// "Pill for [5 s] then outline for [10 s]" reads as one sentence.
-  private var durationsRow: some View {
+  /// "[on] Live activity for [5 s] then outline for [10 s]": the switch and its timing read as one sentence.
+  private var liveActivityRow: some View {
     HStack(spacing: 6) {
-      Text("Pill for")
-      Stepper("\(pillSeconds) s", value: $pillSeconds, in: 2...30)
-      Text("then outline for")
-      Stepper("\(outlineSeconds) s", value: $outlineSeconds, in: 0...120)
+      Toggle("Live activity", isOn: $islandEnabled)
+        .labelsHidden()
+        .controlSize(.small)
+      Group {
+        Text("Live activity for")
+        Stepper("\(pillSeconds) s", value: $pillSeconds, in: 2...30)
+        Text("then outline for")
+        Stepper("\(outlineSeconds) s", value: $outlineSeconds, in: 0...120)
+      }
+      .opacity(islandEnabled ? 1 : 0.4)
+      .disabled(!islandEnabled)
     }
     .lineLimit(1)
     .minimumScaleFactor(0.85)

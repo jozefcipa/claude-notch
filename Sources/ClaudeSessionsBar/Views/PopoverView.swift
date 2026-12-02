@@ -14,7 +14,7 @@ struct PopoverView: View {
       footer
       if showSettings { SettingsView() }
     }
-    .frame(width: 340)
+    .frame(width: 380)
     .foregroundStyle(Palette.cream)
     .background(Palette.ink)
     .preferredColorScheme(.dark)
