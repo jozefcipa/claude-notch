@@ -18,6 +18,10 @@ struct PopoverView: View {
     .foregroundStyle(Palette.cream)
     .background(Palette.ink)
     .preferredColorScheme(.dark)
+    // The popover view outlives each opening, so collapse settings when the window closes (loses key).
+    .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in
+      showSettings = false
+    }
   }
 
   private var header: some View {
