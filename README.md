@@ -23,7 +23,11 @@ The menu-bar popover lists every session, most urgent first:
 
 ## Install
 
-**Prebuilt (Apple Silicon):** download `ClaudeNotch.zip` from [Releases](../../releases), unzip, move `ClaudeNotch.app` to `/Applications`. The app is ad-hoc signed, not notarized, so macOS blocks the first launch: open **System Settings → Privacy & Security → Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/ClaudeNotch.app`.
+**Prebuilt (Apple Silicon):** download `ClaudeNotch.zip` from [Releases](../../releases), unzip, move `ClaudeNotch.app` to `/Applications`. The app is ad-hoc signed, not notarized, so macOS blocks the first launch: open **System Settings → Privacy & Security → Open Anyway**, or run:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/ClaudeNotch.app
+```
 
 **From source.** Requires macOS 15+, Swift 6 toolchain (Xcode or Command Line Tools), `jq` (ships with macOS 15+) and [`just`](https://github.com/casey/just).
 
