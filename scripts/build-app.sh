@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds ClaudeNotch.app (ad-hoc signed) and installs it to /Applications.
+# Builds ClaudeNotch.app (ad-hoc signed), zips it for a GitHub release and installs it to /Applications.
 set -e
 cd "$(dirname "$0")/.."
 swift build -c release
@@ -24,6 +24,7 @@ cat > "$APP/Contents/Info.plist" <<PL
 </dict></plist>
 PL
 codesign --force --deep -s - "$APP"
+ditto -c -k --keepParent "$APP" ClaudeNotch.zip
 pkill -x ClaudeNotch 2>/dev/null || true
 rm -rf "/Applications/$APP"; cp -R "$APP" /Applications/
 echo "installed /Applications/$APP"

@@ -23,7 +23,9 @@ The menu-bar popover lists every session, most urgent first:
 
 ## Install
 
-Requires macOS 15+, Swift 6 toolchain (Xcode or Command Line Tools), `jq` (ships with macOS 15+) and [`just`](https://github.com/casey/just).
+**Prebuilt (Apple Silicon):** download `ClaudeNotch.zip` from [Releases](../../releases), unzip, move `ClaudeNotch.app` to `/Applications`. The app is ad-hoc signed, not notarized, so macOS blocks the first launch: open **System Settings → Privacy & Security → Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/ClaudeNotch.app`.
+
+**From source.** Requires macOS 15+, Swift 6 toolchain (Xcode or Command Line Tools), `jq` (ships with macOS 15+) and [`just`](https://github.com/casey/just).
 
 ```sh
 just app     # build, ad-hoc sign and copy to /Applications
@@ -91,4 +93,4 @@ Add a type conforming to `TerminalProvider` (`name`, `canFocus`, `focus`) in `Se
 - **Errors**: the red state comes from the `StopFailure` hook; whether running out of plan usage fires it is unverified, and a hanging request shows nothing.
 - **Esc interrupt**: Claude fires no `Stop` hook, so the session reads "Working…" for up to 15 minutes, then idle.
 - **Display-only island**: it ignores clicks.
-- **Ad-hoc signed**: if Gatekeeper complains on first launch, right-click → Open once.
+- **Not notarized**: the release build is ad-hoc signed and arm64 only, so first launch needs the Gatekeeper step above.
