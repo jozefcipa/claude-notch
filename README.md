@@ -10,11 +10,11 @@ A macOS menu-bar app that shows every running [Claude Code](https://claude.com/c
 
 The menu-bar popover lists every session, most urgent first:
 
-<img src="docs/popover.png" width="340" alt="Menu-bar popover with four sessions">
+<img src="docs/popover.png" width="340" alt="Menu-bar popover with five sessions, each showing its repo and git branch">
 
 ## Features
 
-- **Session list**: project, last prompt (or permission message), status, time since last update. Right-click a row → *Remove*.
+- **Session list**: repo name, git branch (and linked worktree), last prompt (or permission message), status, time since last update. Right-click a row → *Remove*.
 - **Notch island**: a pulsing outline while working; a full pill (most urgent session plus `+N`) for 5 s on waiting, error or done. Hover to collapse it. Durations are configurable.
 - **Jump to terminal**: click a row to focus its iTerm2 window, tab and pane. Other terminals are listed but not clickable.
 - **Pixel bot** in the popover and menu-bar icon, with a count of active sessions.
@@ -66,27 +66,6 @@ Then start a new `claude` session (running ones show up on their next prompt). F
 It writes the state file atomically and finds the `claude` PID by walking up the process tree. `SessionStore` polls the folder, drops dead PIDs and sorts sessions (waiting → working → done → idle). The island is a click-through `NSPanel` under the notch; hover is detected with a global `mouseMoved` monitor.
 
 `scripts/install-hooks.sh` copies the hook to `~/.claude/hooks/claude-notch-hook.sh` and merges entries into `~/.claude/settings.json` with `jq`. It is idempotent, backs up the file to `settings.json.bak-claude-notch`, and leaves your other hooks alone.
-
-## Project layout
-
-```
-Sources/ClaudeNotch/
-  App/        entry point, app delegate
-  Models/     Session, SessionState
-  Services/   SessionStore, HooksInstaller + HooksMonitor, LaunchAtLogin
-    Terminal/ TerminalProvider protocol + registry, ITermProvider
-  Theme/      Palette
-  Support/    settings keys
-  Views/      popover, rows, settings, pixel bot, notch island
-scripts/      hook.sh, install-hooks.sh, build-app.sh, demo.sh
-Resources/    AppIcon.icns
-docs/         screenshots
-justfile
-```
-
-## Adding another terminal
-
-Add a type conforming to `TerminalProvider` (`name`, `canFocus`, `focus`) in `Services/Terminal/` and list it in `TerminalFocus.providers`. If it needs an env var the hook doesn't capture yet, add it to the list in `scripts/hook.sh`.
 
 ## Limitations
 

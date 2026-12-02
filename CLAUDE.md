@@ -32,7 +32,26 @@ Cross-cutting invariants:
 - **Hook events are listed twice**: in `install-hooks.sh` and in `HooksInstaller.requiredEvents` (used to detect installed/outdated/missing for `HooksBanner`). Keep in sync.
 - `HooksInstaller.syncScript()` overwrites the installed hook with the bundled one on launch when they differ, so hook changes ship with app updates without reinstalling.
 - `GitInfo` reads `.git` directly (no `git` process), including linked worktrees, to show repo name and branch.
-- Terminal focus: implement `TerminalProvider` in `Services/Terminal/` and register it in `TerminalFocus.providers`; if it needs a new env var, add it to the list in `hook.sh`. Only iTerm2 is implemented (via AppleScript, hence `NSAppleEventsUsageDescription`).
+
+## Project layout
+
+```
+Sources/ClaudeNotch/
+  App/        entry point, app delegate
+  Models/     Session, SessionState, GitInfo, TerminalContext, IslandDisplay
+  Services/   SessionStore, HooksInstaller + HooksMonitor, LaunchAtLogin
+    Terminal/ TerminalProvider protocol + registry, ITermProvider
+  Theme/      Palette
+  Support/    settings keys
+  Views/      popover, rows, settings, pixel bot, notch island
+scripts/      hook.sh, install-hooks.sh, build-app.sh, demo.sh
+Resources/    AppIcon.icns, AppIcon.svg
+docs/         screenshots, how-it-works diagram
+```
+
+## Adding another terminal
+
+Add a type conforming to `TerminalProvider` (`name`, `canFocus`, `focus`) in `Services/Terminal/` and list it in `TerminalFocus.providers`. If it needs an env var the hook doesn't capture yet, add it to the list in `scripts/hook.sh`. Only iTerm2 is implemented (via AppleScript, hence `NSAppleEventsUsageDescription` in `build-app.sh`).
 
 ## Conventions
 
