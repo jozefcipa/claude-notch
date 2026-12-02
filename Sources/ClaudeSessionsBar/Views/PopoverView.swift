@@ -1,0 +1,63 @@
+import SwiftUI
+
+/// Content of the menu-bar popover: header, session list, settings.
+struct PopoverView: View {
+  @ObservedObject var store: SessionStore
+  @ObservedObject private var hooks = HooksMonitor.shared
+  @State private var showSettings = false
+
+  var body: some View {
+    VStack(spacing: 0) {
+      header
+      HooksBanner(hooks: hooks)
+      sessionList
+      footer
+      if showSettings { SettingsView() }
+    }
+    .frame(width: 340)
+    .foregroundStyle(Palette.cream)
+    .background(Palette.ink)
+    .preferredColorScheme(.dark)
+  }
+
+  private var header: some View {
+    HStack(spacing: 10) {
+      ClawdView(mood: store.sessions.first?.state ?? .idle, width: 30)
+      VStack(alignment: .leading, spacing: 1) {
+        Text("Claude sessions").font(.system(size: 14, weight: .semibold))
+        Text(summary).font(.system(size: 11)).foregroundStyle(Palette.cream.opacity(0.55))
+      }
+      Spacer()
+    }
+    .padding(14)
+  }
+
+  private var summary: String {
+    store.sessions.isEmpty ? "Nothing running" : "\(store.activeCount) active · \(store.sessions.count) total"
+  }
+
+  @ViewBuilder private var sessionList: some View {
+    if store.sessions.isEmpty {
+      Text("Start `claude` in a terminal and it shows up here.")
+        .font(.system(size: 12)).foregroundStyle(Palette.cream.opacity(0.5))
+        .padding(.vertical, 28)
+    } else {
+      VStack(spacing: 8) {
+        ForEach(store.sessions) { SessionRow(session: $0) }
+      }
+      .padding(.horizontal, 10)
+    }
+  }
+
+  private var footer: some View {
+    HStack {
+      Button { withAnimation { showSettings.toggle() } } label: { Label("Settings", systemImage: "gearshape") }
+      Spacer()
+      Button("Quit") { NSApp.terminate(nil) }
+    }
+    .buttonStyle(.plain)
+    .font(.system(size: 11))
+    .foregroundStyle(Palette.cream.opacity(0.5))
+    .padding(12)
+  }
+}
