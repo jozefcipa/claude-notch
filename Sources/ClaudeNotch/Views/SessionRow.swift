@@ -14,6 +14,9 @@ struct SessionRow: View {
       ClawdView(mood: session.state, width: 34)
       VStack(alignment: .leading, spacing: 2) {
         Text(session.project).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+        if let git = session.git {
+          Text(git.label).font(.system(size: 10, design: .monospaced)).foregroundStyle(tint).lineLimit(1)
+        }
         Text(session.detail)
           .font(.system(size: 11)).foregroundStyle(Palette.cream.opacity(0.55)).lineLimit(1)
       }
@@ -33,7 +36,6 @@ struct SessionRow: View {
     .overlay(RoundedRectangle(cornerRadius: 12).stroke(tint.opacity(session.state == .idle ? 0.1 : 0.35), lineWidth: 1))
     .contentShape(RoundedRectangle(cornerRadius: 12))
     .onHover { isHovering = $0 }
-    .pointerStyle(terminal != nil ? .link : nil)
     .onTapGesture {
       if let terminal, let context = session.terminal { terminal.focus(context) }
     }

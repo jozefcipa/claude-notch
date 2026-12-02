@@ -8,9 +8,11 @@ struct Session: Identifiable, Equatable {
   var message: String
   var updatedAt: Date
   var terminal: TerminalContext?
+  var git: GitInfo?
 
+  /// Repo name when in a git checkout (the main repo's, even from a worktree), else the cwd's folder.
   var project: String {
-    cwd.isEmpty ? "Claude" : URL(fileURLWithPath: cwd).lastPathComponent
+    git?.repo ?? (cwd.isEmpty ? "Claude" : URL(fileURLWithPath: cwd).lastPathComponent)
   }
 
   /// One-line subtitle: Claude's own message while it waits or failed, otherwise the last prompt.
@@ -46,7 +48,8 @@ struct SessionFile: Decodable {
       prompt: prompt ?? "",
       message: message ?? "",
       updatedAt: Date(timeIntervalSince1970: ts),
-      terminal: terminal
+      terminal: terminal,
+      git: cwd.flatMap(GitInfo.init(cwd:))
     )
   }
 }
