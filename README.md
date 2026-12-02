@@ -1,4 +1,5 @@
-# ClaudeNotch
+<p align="center"><img src="Resources/AppIcon.svg" width="128" alt="ClaudeNotch icon"></p>
+<h1 align="center">ClaudeNotch</h1>
 
 A macOS menu-bar app that shows every running [Claude Code](https://claude.com/claude-code) session and what it is doing: **Working…**, **Waiting for input**, **Done**, **Error** or **Idle**. While anything is active, a small "live activity" island grows out of the notch with a pulsing border, so you can tell at a glance when Claude needs you, even with the terminal buried under other windows.
 

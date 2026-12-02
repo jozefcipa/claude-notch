@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2A27"/><stop offset="1" stop-color="#1F1E1D"/>
+    </linearGradient>
+    <clipPath id="sq"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)" filter="url(#shadow)"/>
+  <g clip-path="url(#sq)" fill="none" stroke="#D97757" stroke-linejoin="round">
+    <!-- pulse rings -->
+    <path d="M230 100V166a116 116 0 0 0 116 116H678a116 116 0 0 0 116-116V100" stroke-width="10" opacity="0.18"/>
+    <path d="M266 100V166a80 80 0 0 0 80 80H678a80 80 0 0 0 80-80V100" stroke-width="12" opacity="0.38"/>
+    <!-- notch: glow + sharp outline -->
+    <path d="M302 100V166a44 44 0 0 0 44 44H678a44 44 0 0 0 44-44V100" stroke-width="22" filter="url(#glow)" opacity="0.9"/>
+    <path d="M302 100V166a44 44 0 0 0 44 44H678a44 44 0 0 0 44-44V100" fill="#000" stroke-width="14"/>
+  </g>
+  <!-- pixel bot, unit 28 -->
+  <g transform="translate(288 470) scale(28)" fill="#D97757">
+    <rect x="2" y="0" width="12" height="8"/>
+    <rect x="0" y="4" width="16" height="2"/>
+    <rect x="3" y="8" width="1" height="2"/><rect x="5" y="8" width="1" height="2"/>
+    <rect x="10" y="8" width="1" height="2"/><rect x="12" y="8" width="1" height="2"/>
+    <g fill="#1F1E1D"><rect x="4" y="2" width="1" height="2"/><rect x="11" y="2" width="1" height="2"/></g>
+  </g>
+</svg>
