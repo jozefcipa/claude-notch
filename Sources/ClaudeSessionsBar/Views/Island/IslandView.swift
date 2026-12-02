@@ -1,0 +1,39 @@
+import SwiftUI
+
+/// The notch "live activity": a pulsing card under the notch that collapses to a notch outline on hover.
+struct IslandView: View {
+  @ObservedObject var store: SessionStore
+  @ObservedObject var model: IslandModel
+  /// Size of the notch (or the virtual pill on screens without one); the card hangs below it.
+  let notchSize: CGSize
+  @AppStorage(SettingsKey.island) private var enabled = true
+
+  var body: some View {
+    let display = enabled ? store.island : nil
+    TimelineView(.animation(paused: display == nil)) { timeline in
+      let state = display?.state
+      let pulse = Self.pulse(for: state, at: timeline.date)
+      let isExpanded = display?.isCard == true && !model.isCollapsed
+      let isOutlined = display != nil && !isExpanded
+      ZStack(alignment: .top) {
+        NotchOutline(size: notchSize, tint: (state ?? .working).tint, pulse: pulse)
+          .opacity(isOutlined ? 1 : 0)
+          .animation(.easeInOut(duration: 0.25), value: isOutlined)
+        if let display {
+          IslandCard(session: display.session, extraActive: max(0, store.activeCount - 1), pulse: pulse)
+            .padding(.top, notchSize.height + IslandLayout.topGap)
+            .scaleEffect(isExpanded ? 1 : 0.6, anchor: .top)
+            .opacity(isExpanded ? 1 : 0)
+            .animation(.spring(response: 0.45, dampingFraction: 0.75), value: isExpanded)
+        }
+      }
+    }
+  }
+
+  /// 0...1 brightness: waiting pulses fast, working slow, done holds steady.
+  private static func pulse(for state: SessionState?, at date: Date) -> Double {
+    if state == .done { return 0.8 }
+    let hertz = state == .waiting || state == .error ? 1.6 : 0.8
+    return 0.5 + 0.5 * sin(date.timeIntervalSinceReferenceDate * 2 * .pi * hertz)
+  }
+}
