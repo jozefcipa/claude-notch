@@ -2,14 +2,14 @@
 # Usage: install-hooks.sh [install|remove]. Idempotent; backs up settings.json first.
 # Copies hook.sh to a stable path (~/.claude/hooks) so the app can be moved or updated.
 S="${CLAUDE_SETTINGS:-$HOME/.claude/settings.json}"
-HOOK="$HOME/.claude/hooks/sessions-bar-hook.sh"
+HOOK="$HOME/.claude/hooks/claude-notch-hook.sh"
 SRC="$(cd "$(dirname "$0")" && pwd)/hook.sh"
 [ -f "$S" ] || echo '{}' > "$S"
-cp "$S" "$S.bak-sessions-bar"
+cp "$S" "$S.bak-claude-notch"
 drop='.hooks |= ((. // {}) | with_entries(.value |= map(select(.hooks | all(.command | startswith($h) | not)))) | with_entries(select(.value | length > 0)))'
 
 if [ "${1:-install}" = remove ]; then
-  jq --arg h "$HOOK" "$drop" "$S.bak-sessions-bar" > "$S" && rm -f "$HOOK" && echo "hooks removed"
+  jq --arg h "$HOOK" "$drop" "$S.bak-claude-notch" > "$S" && rm -f "$HOOK" && echo "hooks removed"
   exit $?
 fi
 
@@ -25,4 +25,4 @@ jq --arg h "$HOOK" "$drop"'
   | add("Stop"; "done"; null)
   | add("StopFailure"; "error"; null)
   | add("SessionEnd"; "end"; null)
-' "$S.bak-sessions-bar" > "$S" && echo "hooks installed"
+' "$S.bak-claude-notch" > "$S" && echo "hooks installed"

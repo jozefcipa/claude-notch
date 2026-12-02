@@ -62,7 +62,7 @@ Then start a new `claude` session (running ones show up on their next prompt). F
 
 It writes the state file atomically and finds the `claude` PID by walking up the process tree. `SessionStore` polls the folder, drops dead PIDs and sorts sessions (waiting → working → done → idle). The island is a click-through `NSPanel` under the notch; hover is detected with a global `mouseMoved` monitor.
 
-`scripts/install-hooks.sh` copies the hook to `~/.claude/hooks/sessions-bar-hook.sh` and merges entries into `~/.claude/settings.json` with `jq`. It is idempotent, backs up the file to `settings.json.bak-sessions-bar`, and leaves your other hooks alone.
+`scripts/install-hooks.sh` copies the hook to `~/.claude/hooks/claude-notch-hook.sh` and merges entries into `~/.claude/settings.json` with `jq`. It is idempotent, backs up the file to `settings.json.bak-claude-notch`, and leaves your other hooks alone.
 
 ## Project layout
 

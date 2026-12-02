@@ -18,7 +18,7 @@ enum HooksInstaller {
 
   enum Status { case installed, outdated, missing }
 
-  private static let marker = "sessions-bar-hook.sh"
+  private static let marker = "claude-notch-hook.sh"
   /// Hook events `install-hooks.sh` registers; keep in sync with it.
   private static let requiredEvents = [
     "SessionStart", "UserPromptSubmit", "PostToolUse", "PreToolUse", "Notification", "Stop", "StopFailure", "SessionEnd",
@@ -28,7 +28,7 @@ enum HooksInstaller {
   /// Reads `~/.claude/settings.json`: all events wired and the script present = installed;
   /// some = outdated (an older version of the app installed fewer hooks); none = missing.
   static var status: Status {
-    let script = home.appendingPathComponent(".claude/hooks/sessions-bar-hook.sh").path
+    let script = home.appendingPathComponent(".claude/hooks/claude-notch-hook.sh").path
     guard FileManager.default.isExecutableFile(atPath: script),
           let data = try? Data(contentsOf: home.appendingPathComponent(".claude/settings.json")),
           let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -48,7 +48,7 @@ enum HooksInstaller {
   /// (e.g. new fields in the state file) reach the hooks without a manual reinstall.
   static func syncScript() {
     guard let bundled = Bundle.main.url(forResource: "hook", withExtension: "sh") else { return }
-    let installed = home.appendingPathComponent(".claude/hooks/sessions-bar-hook.sh")
+    let installed = home.appendingPathComponent(".claude/hooks/claude-notch-hook.sh")
     let fileManager = FileManager.default
     guard fileManager.isExecutableFile(atPath: installed.path),
           let new = try? Data(contentsOf: bundled), new != (try? Data(contentsOf: installed)) else { return }
