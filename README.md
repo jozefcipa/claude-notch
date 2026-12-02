@@ -19,10 +19,10 @@ The menu-bar popover lists every session, most urgent first:
 - **Hover to get it out of the way**: move the pointer onto the island and it collapses to just a pulsing outline around the notch, so it never blocks the browser tab bar underneath. The next state change of any session (new prompt, permission request, done) restarts the cycle.
 - **Pixel bot**: a pixel-art bot in Claude orange, drawn on a 16×10 grid. It paces while working, waves when it needs you, and hops with happy eyes when done.
 - **Menu-bar icon**: the bot as a template image, with a count of active sessions.
-- **Settings in the UI** (popover → *Settings*):
+- **Settings in the UI** (popover → *Settings*), as a clean list of rows:
   - Launch at login
-  - Live activity on/off, with how long the activity pill shows (default 5 s) and how long the outline lingers afterwards (default 10 s)
-  - Install / remove the Claude Code hooks, with the current status shown
+  - Live activity on/off, with how long the activity pill shows (default 5 s) and how long the outline lingers after a session finishes (default 10 s)
+  - Claude Code hooks: status plus Install / Update / Remove
 - **Hook detection**: every 5 s the app checks that all its hooks are wired in `~/.claude/settings.json` and the script exists. If not, the popover opens with a banner (or "out of date" after an app update that adds hooks) with a one-click Install / Update button.
 - **Self-cleaning**: the state file is deleted on exit, and if a `claude` process dies without saying goodbye (crash, closed terminal) it is deleted as soon as its PID is gone. Files with no recorded PID are deleted after 24 h; corrupt or leftover temp files after 1 h. Nothing piles up in `~/.claude/session-states/`.
 
@@ -88,7 +88,8 @@ Sources/ClaudeSessionsBar/
   Services/   SessionStore (polls state files), HooksInstaller + HooksMonitor (install / detect), LaunchAtLogin
   Theme/      Palette (Claude colors, per-state tints)
   Support/    settings keys
-  Views/      PopoverView, SessionRow, SettingsView
+  Views/      PopoverView, SessionRow, HooksBanner
+    Settings/ settings rows: SettingsView, SettingRow, DurationStepper
     Clawd/    pixel bot: sprite drawing, animated view, menu-bar icon
     Island/   notch island: view, activity pill, notch outline, content, layout, hover model, window controller
 scripts/      hook.sh, install-hooks.sh, build-app.sh, demo.sh

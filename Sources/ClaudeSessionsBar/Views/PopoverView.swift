@@ -11,10 +11,10 @@ struct PopoverView: View {
       header
       HooksBanner(hooks: hooks)
       sessionList
+      if showSettings { SettingsView().padding(.top, 8) }
       footer
-      if showSettings { SettingsView() }
     }
-    .frame(width: 380)
+    .frame(width: 340)
     .foregroundStyle(Palette.cream)
     .background(Palette.ink)
     .preferredColorScheme(.dark)
