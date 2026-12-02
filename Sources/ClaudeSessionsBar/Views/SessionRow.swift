@@ -14,11 +14,7 @@ struct SessionRow: View {
       }
       Spacer(minLength: 6)
       VStack(alignment: .trailing, spacing: 3) {
-        Text(session.state.title)
-          .font(.system(size: 10, weight: .semibold))
-          .padding(.horizontal, 8).padding(.vertical, 3)
-          .background(tint.opacity(0.18), in: Capsule())
-          .foregroundStyle(tint)
+        StatusPill(text: session.state.title, tint: tint)
         TimelineView(.periodic(from: .now, by: 5)) { timeline in
           Text(session.updatedAt.formatted(.relative(presentation: .named, unitsStyle: .abbreviated).locale(.current)))
             .id(timeline.date)

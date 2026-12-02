@@ -4,12 +4,16 @@ import SwiftUI
 struct SettingRow<Control: View>: View {
   let title: String
   var hint: String?
+  var badge: (text: String, tint: Color)?
   @ViewBuilder var control: Control
 
   var body: some View {
     HStack(spacing: 12) {
       VStack(alignment: .leading, spacing: 2) {
-        Text(title).font(.system(size: 12.5, weight: .medium))
+        HStack(spacing: 6) {
+          Text(title).font(.system(size: 12.5, weight: .medium))
+          if let badge { StatusPill(text: badge.text, tint: badge.tint) }
+        }
         if let hint {
           Text(hint)
             .font(.system(size: 10.5))

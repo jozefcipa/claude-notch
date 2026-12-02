@@ -30,7 +30,7 @@ struct SettingsView: View {
       .disabled(!islandEnabled)
       .opacity(islandEnabled ? 1 : 0.4)
       SettingDivider()
-      SettingRow(title: "Claude Code hooks", hint: hooksStatus.text) {
+      SettingRow(title: "Claude Code hooks", hint: hooksStatus.hint, badge: hooksStatus.badge) {
         Button(hooks.status == .installed ? "Remove" : hooks.status == .outdated ? "Update" : "Install") { toggleHooks() }
           .controlSize(.small)
       }
@@ -49,11 +49,11 @@ struct SettingsView: View {
     .background(Palette.panel)
   }
 
-  private var hooksStatus: (text: String, ok: Bool) {
+  private var hooksStatus: (badge: (text: String, tint: Color), hint: String) {
     switch hooks.status {
-    case .installed: ("Installed", true)
-    case .outdated: ("Outdated, update to enable the Error state", false)
-    case .missing: ("Not installed, sessions can't be tracked", false)
+    case .installed: (("Installed", Palette.green), "Sessions are being tracked")
+    case .outdated: (("Outdated", Palette.amber), "Update to enable the Error state")
+    case .missing: (("Not installed", Palette.amber), "Install so sessions can be tracked")
     }
   }
 
