@@ -16,7 +16,7 @@ app:
 
 # Open the installed app
 open:
-    open /Applications/ClaudeSessionsBar.app
+    open /Applications/ClaudeNotch.app
 
 # Add the Claude Code hooks to ~/.claude/settings.json
 hooks:
@@ -36,4 +36,4 @@ demo-clean:
 
 clean:
     swift package clean
-    rm -rf ClaudeSessionsBar.app
+    rm -rf ClaudeNotch.app

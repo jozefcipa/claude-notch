@@ -1,5 +1,5 @@
 #!/bin/sh
-# Claude Code hook -> ~/.claude/session-states/<session_id>.json (read by ClaudeSessionsBar).
+# Claude Code hook -> ~/.claude/session-states/<session_id>.json (read by ClaudeNotch).
 # Usage: hook.sh <idle|working|waiting|error|resume|done|end>
 #   error  = StopFailure (rate limit, billing, outage...): message = Claude's API error text.
 #   resume = PostToolUse: flips waiting -> working once a permission prompt was answered.

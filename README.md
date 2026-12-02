@@ -1,4 +1,4 @@
-# ClaudeSessionsBar
+# ClaudeNotch
 
 A macOS menu-bar app that shows every running [Claude Code](https://claude.com/claude-code) session and what it is doing: **Working…**, **Waiting for input**, **Done**, **Error** or **Idle**. While anything is active, a small "live activity" island grows out of the notch with a pulsing border, so you can tell at a glance when Claude needs you, even with the terminal buried under other windows.
 
@@ -67,7 +67,7 @@ It writes the state file atomically and finds the `claude` PID by walking up the
 ## Project layout
 
 ```
-Sources/ClaudeSessionsBar/
+Sources/ClaudeNotch/
   App/        entry point, app delegate
   Models/     Session, SessionState
   Services/   SessionStore, HooksInstaller + HooksMonitor, LaunchAtLogin

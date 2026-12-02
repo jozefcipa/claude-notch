@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-  name: "ClaudeSessionsBar",
+  name: "ClaudeNotch",
   platforms: [.macOS("15.0")],
-  targets: [.executableTarget(name: "ClaudeSessionsBar")]
+  targets: [.executableTarget(name: "ClaudeNotch")]
 )

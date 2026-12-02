@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct ClaudeSessionsBarApp: App {
+struct ClaudeNotchApp: App {
   @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
   @ObservedObject private var store = SessionStore.shared
 
