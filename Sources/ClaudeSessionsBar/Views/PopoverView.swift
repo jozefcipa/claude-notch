@@ -26,7 +26,7 @@ struct PopoverView: View {
 
   private var header: some View {
     HStack(spacing: 10) {
-      ClawdView(mood: store.sessions.first?.state ?? .idle, width: 30)
+      ClawdView(mood: .idle, width: 30, animated: false)
       VStack(alignment: .leading, spacing: 1) {
         Text("Claude sessions").font(.system(size: 14, weight: .semibold))
         Text(summary).font(.system(size: 11)).foregroundStyle(Palette.cream.opacity(0.55))
