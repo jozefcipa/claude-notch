@@ -46,14 +46,26 @@ struct PopoverView: View {
         .font(.system(size: 12)).foregroundStyle(Palette.cream.opacity(0.5))
         .padding(.vertical, 28)
     } else {
-      VStack(spacing: 8) {
-        ForEach(store.sessions) { session in
-          SessionRow(session: session) { store.remove(session) }
-        }
+      if store.sessions.count > Self.visibleRows {
+        // An invisible copy of the first rows sets the exact height; the scroll view fills it.
+        rows(store.sessions.prefix(Self.visibleRows)).hidden()
+          .overlay(ScrollView { rows(store.sessions[...]) })
+      } else {
+        rows(store.sessions[...])
       }
-      .padding(.horizontal, 10)
     }
   }
+
+  private func rows(_ sessions: ArraySlice<Session>) -> some View {
+    VStack(spacing: 8) {
+      ForEach(sessions) { session in
+        SessionRow(session: session) { store.remove(session) }
+      }
+    }
+    .padding(.horizontal, 10)
+  }
+
+  private static let visibleRows = 4
 
   private var footer: some View {
     HStack {
