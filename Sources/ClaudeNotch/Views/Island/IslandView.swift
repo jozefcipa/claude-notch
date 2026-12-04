@@ -7,24 +7,39 @@ struct IslandView: View {
   /// Size of the notch (or the virtual pill on screens without one); the pill hangs below it.
   let notchSize: CGSize
   @AppStorage(SettingsKey.island) private var enabled = true
+  /// Last visible display, kept so the island can fade out instead of vanishing (and the timeline keeps ticking meanwhile).
+  @State private var last: IslandDisplay?
+  @State private var fading = false
 
   var body: some View {
     let display = enabled ? store.island : nil
-    TimelineView(.animation(paused: display == nil)) { timeline in
-      let state = display?.state
+    let shown = display ?? last
+    TimelineView(.animation(paused: display == nil && !fading)) { timeline in
+      let state = shown?.state
       let pulse = Self.pulse(for: state, at: timeline.date)
       let isExpanded = display?.isPill == true && !model.isCollapsed
       let isOutlined = display != nil && !isExpanded
       ZStack(alignment: .top) {
         NotchOutline(size: notchSize, tint: (state ?? .working).tint, pulse: pulse)
           .opacity(isOutlined ? 1 : 0)
-          .animation(.easeInOut(duration: 0.25), value: isOutlined)
-        if let display {
-          ActivityPill(session: display.session, extraActive: max(0, store.activeCount - 1), pulse: pulse)
+          .animation(.easeInOut(duration: 0.4), value: isOutlined)
+        if let shown {
+          ActivityPill(session: shown.session, extraActive: max(0, store.activeCount - 1), pulse: pulse)
             .padding(.top, notchSize.height + IslandLayout.topGap)
             .scaleEffect(isExpanded ? 1 : 0.6, anchor: .top)
             .opacity(isExpanded ? 1 : 0)
             .animation(.spring(response: 0.45, dampingFraction: 0.75), value: isExpanded)
+        }
+      }
+    }
+    .onChange(of: display, initial: true) { _, new in
+      if let new {
+        last = new
+      } else {
+        fading = true
+        Task {
+          try? await Task.sleep(for: .milliseconds(450))
+          fading = false
         }
       }
     }
