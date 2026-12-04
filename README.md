@@ -6,11 +6,11 @@ A macOS menu-bar app that shows every running [Claude Code](https://claude.com/c
 | Working | Waiting for input | Done | Error |
 |:--:|:--:|:--:|:--:|
 | ![Working](docs/island-working.png) | ![Waiting](docs/island-waiting.png) | ![Done](docs/island-done.png) | ![Error](docs/island-error.png) |
-| outline only, slow orange pulse, for as long as Claude works | activity pill with a fast amber pulse | activity pill with a steady green glow |
+| outline only, slow orange pulse, for as long as Claude works | activity pill with a fast amber pulse | activity pill with a steady green glow and how long the run took | activity pill with a red glow and Claude's error text, e.g. `API Error: Rate limit reached` |
 
 The menu-bar popover lists every session, most urgent first:
 
-<img src="docs/popover.png" width="340" alt="Menu-bar popover with five sessions, each showing its repo and git branch">
+<img src="docs/popover.png" width="340" alt="Menu-bar popover with four sessions, each showing its repo and git branch">
 
 ## Features
 
