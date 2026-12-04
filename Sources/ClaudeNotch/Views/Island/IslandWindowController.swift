@@ -52,7 +52,10 @@ final class IslandWindowController {
     guard let screen = NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 }) ?? NSScreen.main else { return }
     let padding = IslandLayout.glowPadding
     let pill = IslandLayout.size
-    let notch = Self.notch(on: screen)
+    var notch = Self.notch(on: screen)
+    // Whole points everywhere, otherwise one edge of the 2 pt outline lands on a half pixel and looks thinner.
+    notch.size.width = (notch.size.width / 2).rounded() * 2
+    notch.centerX = notch.centerX.rounded()
     let width = max(pill.width, notch.size.width)
     let height = notch.size.height + IslandLayout.topGap + pill.height
 

@@ -14,6 +14,11 @@ struct IslandContent: View {
         Text(session.statusText).font(.system(size: 10)).foregroundStyle(state.tint)
       }
       Spacer(minLength: 4)
+      if let duration = session.duration {
+        Text("took \(Self.format(duration))")
+          .font(.system(size: 10))
+          .foregroundStyle(Palette.cream.opacity(0.5))
+      }
       if extraActive > 0 {
         Text("+\(extraActive)")
           .font(.system(size: 11, weight: .bold, design: .rounded))
@@ -25,5 +30,14 @@ struct IslandContent: View {
     .foregroundStyle(Palette.cream)
     .padding(.horizontal, 16)
     .frame(maxHeight: .infinity)
+  }
+
+  private static func format(_ duration: TimeInterval) -> String {
+    let seconds = Int(duration)
+    switch seconds {
+    case ..<60: return "\(seconds)s"
+    case ..<3600: return "\(seconds / 60)m \(seconds % 60)s"
+    default: return "\(seconds / 3600)h \(seconds % 3600 / 60)m"
+    }
   }
 }

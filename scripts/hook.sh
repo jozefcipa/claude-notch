@@ -26,7 +26,7 @@ fi
 pid=""
 p=$PPID
 for _ in 1 2 3 4 5 6; do
-  [ "$(basename "$(ps -o comm= -p "$p" 2>/dev/null)")" = claude ] && { pid=$p; break; }
+  [ "$(basename -- "$(ps -o comm= -p "$p" 2>/dev/null)")" = claude ] && { pid=$p; break; }
   p=$(ps -o ppid= -p "$p" 2>/dev/null | tr -d ' ')
   [ -z "$p" ] && break
 done
@@ -49,6 +49,8 @@ printf '%s' "$input" | jq --arg state "$state" --arg pid "$pid" --arg tty "$tty"
      pid: ($pid | tonumber? // null), terminal: {program: ($ENV.TERM_PROGRAM // null),
                 tty: (if $tty == "" then null else $tty end),
                 env: (["ITERM_SESSION_ID", "TERM_SESSION_ID", "KITTY_WINDOW_ID", "WEZTERM_PANE", "TMUX_PANE"]
-                      | map(select($ENV[.] != null) | {(.): $ENV[.]}) | add // {})}, ts: now}' > "$f.tmp"
+                      | map(select($ENV[.] != null) | {(.): $ENV[.]}) | add // {})},
+     start: (if $state == "working" and ($o.state != "working" and $o.state != "waiting") then now else ($o.start // now) end),
+     ts: now}' > "$f.tmp"
 mv "$f.tmp" "$f"
 exit 0
